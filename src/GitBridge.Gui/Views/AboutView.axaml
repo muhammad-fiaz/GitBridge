@@ -1,0 +1,280 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:mi="using:Material.Icons.Avalonia"
+  xmlns:vm="using:GitBridge.Gui.ViewModels"
+  mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="1200"
+  x:Class="GitBridge.Gui.Views.AboutView"
+  x:DataType="vm:AboutViewModel">
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="24" Margin="32,24">
+      <!-- Header -->
+      <StackPanel HorizontalAlignment="Center" Spacing="12">
+        <mi:MaterialIcon Kind="SwapHorizontal"
+          Width="64" Height="64"
+          Foreground="{DynamicResource PrimaryBrush}" />
+        <TextBlock Text="GitBridge"
+          FontSize="32"
+          FontWeight="Bold"
+          HorizontalAlignment="Center"
+          Foreground="{DynamicResource PrimaryBrush}" />
+        <TextBlock Text="Git Repository Migration Tool"
+          FontSize="14"
+          HorizontalAlignment="Center"
+          Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+      </StackPanel>
+
+      <!-- Version Info -->
+      <Border Classes="Card">
+        <StackPanel Spacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="InformationOutline" Classes="IconSmall"
+              Foreground="{DynamicResource PrimaryBrush}" />
+            <TextBlock Text="Version Information" Classes="SubHeader" />
+          </StackPanel>
+
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto"
+            Margin="0,8,0,0">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Version:"
+              FontWeight="SemiBold" Margin="0,0,16,8" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Version}" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Build:"
+              FontWeight="SemiBold" Margin="0,0,16,8" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding BuildInfo}" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Runtime:"
+              FontWeight="SemiBold" Margin="0,0,16,8" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding DotNetVersion}" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Platform:"
+              FontWeight="SemiBold" Margin="0,0,16,0" />
+            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding OsInfo}"
+              TextWrapping="Wrap" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- System Information -->
+      <Border Classes="Card">
+        <StackPanel Spacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="Laptop" Classes="IconSmall"
+              Foreground="{DynamicResource PrimaryBrush}" />
+            <TextBlock Text="System Information" Classes="SubHeader" />
+          </StackPanel>
+
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+            Margin="0,8,0,0">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Git Version:"
+              FontWeight="SemiBold" Margin="0,0,16,8" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding GitVersion}" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Git Path:"
+              FontWeight="SemiBold" Margin="0,0,16,8" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding GitPath}"
+              TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding GitPath}" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Database:"
+              FontWeight="SemiBold" Margin="0,0,16,8" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding DatabaseInfo}" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Data Directory:"
+              FontWeight="SemiBold" Margin="0,0,16,8" />
+            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding DataDirectory}"
+              TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DataDirectory}" />
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="Machine Name:"
+              FontWeight="SemiBold" Margin="0,0,16,0" />
+            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding MachineName}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Statistics -->
+      <Border Classes="Card">
+        <StackPanel Spacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="ChartBar" Classes="IconSmall"
+              Foreground="{DynamicResource PrimaryBrush}" />
+            <TextBlock Text="Statistics" Classes="SubHeader" />
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,*,*" Margin="0,8,0,0">
+            <StackPanel Grid.Column="0" HorizontalAlignment="Center" Spacing="4">
+              <TextBlock Text="{Binding TotalMigrations}" FontSize="24"
+                FontWeight="Bold"
+                HorizontalAlignment="Center"
+                Foreground="{DynamicResource PrimaryBrush}" />
+              <TextBlock Text="Migrations" Classes="Caption"
+                HorizontalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" HorizontalAlignment="Center" Spacing="4">
+              <TextBlock Text="{Binding SuccessfulMigrations}" FontSize="24"
+                FontWeight="Bold"
+                HorizontalAlignment="Center"
+                Foreground="{DynamicResource SuccessBrush}" />
+              <TextBlock Text="Successful" Classes="Caption"
+                HorizontalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" HorizontalAlignment="Center" Spacing="4">
+              <TextBlock Text="{Binding ConfiguredProviders}" FontSize="24"
+                FontWeight="Bold"
+                HorizontalAlignment="Center"
+                Foreground="{DynamicResource InfoBrush}" />
+              <TextBlock Text="Providers" Classes="Caption"
+                HorizontalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Update Checker -->
+      <Border Classes="Card">
+        <StackPanel Spacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="Update" Classes="IconSmall"
+              Foreground="{DynamicResource PrimaryBrush}" />
+            <TextBlock Text="Updates" Classes="SubHeader" />
+          </StackPanel>
+
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <Button Classes="Primary"
+              Command="{Binding CheckForUpdatesCommand}"
+              IsEnabled="{Binding !IsCheckingUpdate}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="Magnify" Classes="IconSmall" />
+                <TextBlock Text="Check for Updates" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <ProgressBar IsIndeterminate="True"
+              IsVisible="{Binding IsCheckingUpdate}"
+              Width="100"
+              VerticalAlignment="Center" />
+          </StackPanel>
+
+          <TextBlock Text="{Binding UpdateMessage}"
+            IsVisible="{Binding UpdateMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+            Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+
+          <Button Classes="Secondary"
+            Command="{Binding OpenLatestReleaseCommand}"
+            IsVisible="{Binding IsUpdateAvailable}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <mi:MaterialIcon Kind="Download" Classes="IconSmall" />
+              <TextBlock Text="Download Latest Version" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Border>
+
+      <!-- Links -->
+      <Border Classes="Card">
+        <StackPanel Spacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="Link" Classes="IconSmall"
+              Foreground="{DynamicResource PrimaryBrush}" />
+            <TextBlock Text="Links" Classes="SubHeader" />
+          </StackPanel>
+
+          <WrapPanel Orientation="Horizontal">
+            <Button Classes="Link" Command="{Binding OpenWebsiteCommand}"
+              Margin="0,0,16,8">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <mi:MaterialIcon Kind="Web" Classes="IconSmall" />
+                <TextBlock Text="Website" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="Link" Command="{Binding OpenRepositoryCommand}"
+              Margin="0,0,16,8">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <mi:MaterialIcon Kind="Github" Classes="IconSmall" />
+                <TextBlock Text="GitHub Repository" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="Link" Command="{Binding OpenLicenseCommand}"
+              Margin="0,0,16,8">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <mi:MaterialIcon Kind="Scale" Classes="IconSmall" />
+                <TextBlock Text="License" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="Link" Command="{Binding OpenDocumentationCommand}"
+              Margin="0,0,16,8">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <mi:MaterialIcon Kind="BookOpen" Classes="IconSmall" />
+                <TextBlock Text="Documentation" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="Link" Command="{Binding OpenChangelogCommand}"
+              Margin="0,0,16,8">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <mi:MaterialIcon Kind="History" Classes="IconSmall" />
+                <TextBlock Text="Changelog" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Support / Donations -->
+      <Border Classes="Card">
+        <StackPanel Spacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="Heart" Classes="IconSmall"
+              Foreground="{DynamicResource ErrorBrush}" />
+            <TextBlock Text="Support This Project" Classes="SubHeader" />
+          </StackPanel>
+          <TextBlock
+            Text="If you find GitBridge useful, consider supporting its development."
+            Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+            TextWrapping="Wrap" />
+
+          <WrapPanel Orientation="Horizontal">
+            <Button Classes="Secondary"
+              Command="{Binding OpenGitHubSponsorsCommand}"
+              Margin="0,0,12,8">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <mi:MaterialIcon Kind="HeartOutline" Classes="IconSmall" />
+                <TextBlock Text="GitHub Sponsors" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="Secondary"
+              Command="{Binding OpenKoFiCommand}"
+              Margin="0,0,12,8">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <mi:MaterialIcon Kind="Coffee" Classes="IconSmall" />
+                <TextBlock Text="Ko-fi" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="Secondary"
+              Command="{Binding OpenCustomDonationCommand}"
+              Margin="0,0,12,8">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <mi:MaterialIcon Kind="Gift" Classes="IconSmall" />
+                <TextBlock Text="Donate" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- License -->
+      <Border Classes="Card" Margin="0,0,0,24">
+        <StackPanel Spacing="8">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="Scale" Classes="IconSmall"
+              Foreground="{DynamicResource PrimaryBrush}" />
+            <TextBlock Text="License" Classes="SubHeader" />
+          </StackPanel>
+          <TextBlock Text="{Binding License}"
+            Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+          <TextBlock Text="{Binding Copyright}"
+            Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

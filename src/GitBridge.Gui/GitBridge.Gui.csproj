@@ -1,0 +1,77 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>GitBridge.Gui</RootNamespace>
+    <AssemblyName>GitBridge</AssemblyName>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <Version>0.0.1</Version>
+    <Authors>Muhammad Fiaz</Authors>
+    <Company>Muhammad Fiaz</Company>
+    <Copyright>Copyright (c) 2026 Muhammad Fiaz</Copyright>
+    <Product>GitBridge</Product>
+    <Description>GitBridge graphical user interface</Description>
+    <PackageProjectUrl>https://muhammad-fiaz.github.io</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/muhammad-fiaz/gitbridge</RepositoryUrl>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+
+    <!-- Application Identifier -->
+    <ApplicationId>dev.fiaz.gitbridge</ApplicationId>
+
+    <!-- Cross-platform build support -->
+    <RuntimeIdentifiers>win-x64;win-arm64;osx-x64;osx-arm64;linux-x64;linux-arm64</RuntimeIdentifiers>
+
+    <!-- Self-contained deployment -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+
+    <!-- macOS specific -->
+    <CFBundleIdentifier>dev.fiaz.gitbridge</CFBundleIdentifier>
+    <CFBundleName>GitBridge</CFBundleName>
+    <CFBundleDisplayName>GitBridge</CFBundleDisplayName>
+    <CFBundleShortVersionString>$(Version)</CFBundleShortVersionString>
+    <CFBundleVersion>$(Version)</CFBundleVersion>
+
+    <!-- Windows specific -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Resources\**" />
+    <AvaloniaResource Include="Styles\**" />
+    <AvaloniaResource Include="..\..\assets\icons\icon.png" Link="Assets\app-icon.png" />
+    <AvaloniaResource Include="..\..\assets\icons\icon.ico" Link="Assets\app-icon.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GitBridge.Core\GitBridge.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.*" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.*" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.*" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.*" />
+    <PackageReference Include="Avalonia.ReactiveUI" Version="11.2.*" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.2.*" />
+    <PackageReference Include="Avalonia.Diagnostics" Version="11.2.*"
+      Condition="'$(Configuration)' == 'Debug'" />
+    <PackageReference Include="Material.Icons.Avalonia" Version="2.1.*" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.*" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0-*" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.0-*" />
+  </ItemGroup>
+
+  <!-- Windows application icon -->
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <ApplicationIcon Include="..\..\assets\icons\icon.ico" />
+  </ItemGroup>
+
+</Project>

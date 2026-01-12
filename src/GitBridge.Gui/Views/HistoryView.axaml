@@ -1,0 +1,210 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:GitBridge.Gui.ViewModels"
+    xmlns:mi="using:Material.Icons.Avalonia"
+    mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="700"
+    x:Class="GitBridge.Gui.Views.HistoryView"
+    x:DataType="vm:HistoryViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="32,24,32,32">
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Classes="Header" Text="Migration History" />
+            <TextBlock Classes="Caption" Text="View past migration operations" />
+        </StackPanel>
+
+        <!-- Stats and Filters - Fixed Alignment -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+            <!-- Stats -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="32"
+                VerticalAlignment="Center">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding TotalCount}" FontSize="28" FontWeight="Bold" />
+                    <TextBlock Text="Total" Classes="Caption" />
+                </StackPanel>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding SuccessCount}" FontSize="28" FontWeight="Bold"
+                        Foreground="{StaticResource SuccessBrush}" />
+                    <TextBlock Text="Success" Classes="Caption" />
+                </StackPanel>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding FailedCount}" FontSize="28" FontWeight="Bold"
+                        Foreground="{StaticResource ErrorBrush}" />
+                    <TextBlock Text="Failed" Classes="Caption" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Filter and Refresh - Properly Aligned -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                VerticalAlignment="Center">
+                <ComboBox ItemsSource="{Binding StatusFilters}"
+                    SelectedItem="{Binding FilterStatus}"
+                    Width="130"
+                    VerticalAlignment="Center" />
+                <Button Classes="IconButton"
+                    Command="{Binding RefreshCommand}"
+                    ToolTip.Tip="Refresh"
+                    VerticalAlignment="Center"
+                    Width="36" Height="36">
+                    <mi:MaterialIcon Kind="Refresh" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Migration List and Details -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,360">
+            <!-- Migration List -->
+            <Border Grid.Column="0" Classes="Card" Margin="0,0,16,0">
+                <DataGrid ItemsSource="{Binding Migrations}"
+                    SelectedItem="{Binding SelectedMigration}"
+                    IsReadOnly="True"
+                    AutoGenerateColumns="False"
+                    GridLinesVisibility="Horizontal"
+                    BorderThickness="0"
+                    VerticalAlignment="Stretch">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Date"
+                            Binding="{Binding StartedAt, StringFormat={}{0:yyyy-MM-dd HH:mm}}"
+                            Width="140" />
+                        <DataGridTemplateColumn Header="Status" Width="100">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="4"
+                                        VerticalAlignment="Center">
+                                        <mi:MaterialIcon Kind="CheckCircle" Classes="Small"
+                                            Foreground="{StaticResource SuccessBrush}"
+                                            IsVisible="{Binding IsSuccess}" />
+                                        <mi:MaterialIcon Kind="CloseCircle" Classes="Small"
+                                            Foreground="{StaticResource ErrorBrush}"
+                                            IsVisible="{Binding !IsSuccess}" />
+                                        <TextBlock Text="{Binding Status}"
+                                            VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Source"
+                            Binding="{Binding SourceRepository}"
+                            Width="*" />
+                        <DataGridTextColumn Header="Destination"
+                            Binding="{Binding DestinationRepository}"
+                            Width="*" />
+                        <DataGridTextColumn Header="Duration"
+                            Binding="{Binding Duration.TotalSeconds, StringFormat={}{0:F1}s}"
+                            Width="80" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- Details Panel -->
+            <Border Grid.Column="1" Classes="Card">
+                <Grid>
+                    <!-- Details Content -->
+                    <ScrollViewer
+                        IsVisible="{Binding SelectedMigration, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <StackPanel Spacing="16">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <mi:MaterialIcon Kind="FileDocument" Classes="Large"
+                                    Foreground="{StaticResource PrimaryBrush}" />
+                                <TextBlock Classes="SubHeader" Text="Migration Details"
+                                    VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <Separator />
+
+                            <Grid ColumnDefinitions="Auto,*"
+                                RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,8,0,0">
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="ID" Classes="Caption"
+                                    Margin="0,0,16,8" />
+                                <TextBlock Grid.Row="0" Grid.Column="1"
+                                    Text="{Binding SelectedMigration.Id}"
+                                    FontFamily="Consolas" FontSize="11" Margin="0,0,0,8" />
+
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Status"
+                                    Classes="Caption" Margin="0,0,16,8" />
+                                <TextBlock Grid.Row="1" Grid.Column="1"
+                                    Text="{Binding SelectedMigration.Status}"
+                                    FontWeight="SemiBold" Margin="0,0,0,8" />
+
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Started"
+                                    Classes="Caption" Margin="0,0,16,8" />
+                                <TextBlock Grid.Row="2" Grid.Column="1"
+                                    Text="{Binding SelectedMigration.StartedAt, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}"
+                                    Margin="0,0,0,8" />
+
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="Duration"
+                                    Classes="Caption" Margin="0,0,16,8" />
+                                <TextBlock Grid.Row="3" Grid.Column="1"
+                                    Text="{Binding SelectedMigration.Duration}"
+                                    Margin="0,0,0,8" />
+
+                                <TextBlock Grid.Row="4" Grid.Column="0" Text="Source"
+                                    Classes="Caption" Margin="0,0,16,8" />
+                                <TextBlock Grid.Row="4" Grid.Column="1"
+                                    Text="{Binding SelectedMigration.SourceRepository}"
+                                    TextWrapping="Wrap" Margin="0,0,0,8" />
+
+                                <TextBlock Grid.Row="5" Grid.Column="0" Text="Destination"
+                                    Classes="Caption" Margin="0,0,16,0" />
+                                <TextBlock Grid.Row="5" Grid.Column="1"
+                                    Text="{Binding SelectedMigration.DestinationRepository}"
+                                    TextWrapping="Wrap" />
+                            </Grid>
+
+                            <!-- Error Details -->
+                            <Border Classes="Card" Background="{StaticResource ErrorBrush}"
+                                Padding="12"
+                                IsVisible="{Binding SelectedMigration.ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                <StackPanel Spacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <mi:MaterialIcon Kind="AlertCircle" Foreground="White" />
+                                        <TextBlock Text="Error" FontWeight="SemiBold"
+                                            Foreground="White" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding SelectedMigration.ErrorMessage}"
+                                        TextWrapping="Wrap" Foreground="White" FontSize="12" />
+                                </StackPanel>
+                            </Border>
+
+                            <Button Classes="Secondary"
+                                HorizontalAlignment="Stretch"
+                                Command="{Binding DeselectMigrationCommand}"
+                                Margin="0,8,0,0">
+                                <StackPanel Orientation="Horizontal" Spacing="8"
+                                    HorizontalAlignment="Center">
+                                    <mi:MaterialIcon Kind="Close" Classes="Small" />
+                                    <TextBlock Text="Close Details" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Empty State -->
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12"
+                        IsVisible="{Binding SelectedMigration, Converter={x:Static ObjectConverters.IsNull}}">
+                        <mi:MaterialIcon Kind="FileDocumentOutline" Width="48" Height="48"
+                            Opacity="0.3" />
+                        <TextBlock Text="Select a migration to view details"
+                            Classes="Caption" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Bottom Actions -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal"
+            HorizontalAlignment="Right"
+            Margin="0,16,0,0"
+            Spacing="8">
+            <Button Classes="Secondary"
+                Command="{Binding ClearOldHistoryCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <mi:MaterialIcon Kind="DeleteSweep" Classes="Small" />
+                    <TextBlock Text="Clear Old History" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+    </Grid>
+</UserControl>

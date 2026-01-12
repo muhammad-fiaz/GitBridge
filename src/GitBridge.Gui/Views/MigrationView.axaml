@@ -1,0 +1,321 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:vm="using:GitBridge.Gui.ViewModels"
+  xmlns:mi="using:Material.Icons.Avalonia"
+  xmlns:core="using:GitBridge.Core.Models"
+  mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="900"
+  x:Class="GitBridge.Gui.Views.MigrationView"
+  x:DataType="vm:MigrationViewModel">
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="32,24,32,32" Spacing="24">
+      <!-- Header -->
+      <StackPanel>
+        <TextBlock Classes="Header" Text="Repository Migration" />
+        <TextBlock Classes="Caption" Text="Migrate repositories between Git providers" />
+      </StackPanel>
+
+      <!-- Git Status Warning -->
+      <Border Classes="Card" IsVisible="{Binding !IsGitAvailable}">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <mi:MaterialIcon Kind="AlertCircle" Classes="Large"
+            Foreground="{StaticResource WarningBrush}" />
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="Git Not Available" FontWeight="SemiBold"
+              Foreground="{StaticResource WarningBrush}" />
+            <TextBlock Text="Please install Git to use GitBridge." Classes="Caption" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Provider Selection Section -->
+      <Border Classes="Card" IsVisible="{Binding HasSavedConfigurations}">
+        <StackPanel Spacing="16">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="CloudSync"
+              Foreground="{StaticResource PrimaryBrush}" />
+            <TextBlock Classes="SubHeader" Text="Fetch from Configured Providers" />
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,*" RowDefinitions="Auto" Margin="0,8,0,0">
+            <!-- Source Provider -->
+            <StackPanel Grid.Column="0" Spacing="8" Margin="0,0,8,0">
+              <TextBlock Text="Source Provider" Classes="Caption" />
+              <ComboBox ItemsSource="{Binding SavedConfigurations}"
+                SelectedItem="{Binding SelectedSourceConfig}"
+                HorizontalAlignment="Stretch"
+                IsEnabled="{Binding !IsFetchingRepos}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="core:ProviderConfig">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <mi:MaterialIcon Kind="Github" Width="16" Height="16" />
+                      <TextBlock Text="{Binding Name}" />
+                      <TextBlock
+                        Text="{Binding ProviderType, StringFormat={}({0})}"
+                        Classes="Caption" Opacity="0.7" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <Button Classes="Secondary" HorizontalAlignment="Stretch"
+                Command="{Binding FetchSourceRepositoriesCommand}"
+                IsEnabled="{Binding CanFetchSourceRepos}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <mi:MaterialIcon Kind="CloudDownload" Classes="Small" />
+                  <TextBlock Text="Fetch Repositories" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+
+            <!-- Destination Provider -->
+            <StackPanel Grid.Column="1" Spacing="8" Margin="8,0,0,0">
+              <TextBlock Text="Destination Provider" Classes="Caption" />
+              <ComboBox ItemsSource="{Binding SavedConfigurations}"
+                SelectedItem="{Binding SelectedDestinationConfig}"
+                HorizontalAlignment="Stretch"
+                IsEnabled="{Binding !IsFetchingRepos}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="core:ProviderConfig">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <mi:MaterialIcon Kind="Github" Width="16" Height="16" />
+                      <TextBlock Text="{Binding Name}" />
+                      <TextBlock
+                        Text="{Binding ProviderType, StringFormat={}({0})}"
+                        Classes="Caption" Opacity="0.7" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <Button Classes="Secondary" HorizontalAlignment="Stretch"
+                Command="{Binding FetchDestinationRepositoriesCommand}"
+                IsEnabled="{Binding CanFetchDestinationRepos}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <mi:MaterialIcon Kind="CloudDownload" Classes="Small" />
+                  <TextBlock Text="Fetch Repositories" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+
+          <!-- Loading Indicator -->
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center"
+            IsVisible="{Binding IsFetchingRepos}">
+            <ProgressBar IsIndeterminate="True" Width="100" />
+            <TextBlock Text="Fetching repositories..." Classes="Caption" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Migration Entries Section -->
+      <Border Classes="Card">
+        <StackPanel Spacing="16">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+              <mi:MaterialIcon Kind="SwapHorizontal"
+                Foreground="{StaticResource PrimaryBrush}" />
+              <TextBlock Classes="SubHeader" Text="Migration Entries" />
+              <TextBlock Classes="Caption" VerticalAlignment="Center" Margin="8,0,0,0"
+                Text="{Binding MigrationEntries.Count, StringFormat={}{0} entry(ies)}" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="IconButton" Width="32" Height="32"
+              Command="{Binding AddMigrationEntryCommand}"
+              IsEnabled="{Binding !IsMigrating}"
+              ToolTip.Tip="Add migration entry">
+              <mi:MaterialIcon Kind="Plus" />
+            </Button>
+          </Grid>
+
+          <TextBlock Classes="Caption" Opacity="0.7"
+            Text="Each entry maps a source repository to a destination. Select from fetched repos or enter URLs manually." />
+
+          <!-- Migration Entries List -->
+          <ItemsControl ItemsSource="{Binding MigrationEntries}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:MigrationEntryViewModel">
+                <Border Margin="0,4" Padding="12" CornerRadius="8"
+                  Background="{StaticResource SurfaceBrush}"
+                  BorderBrush="{StaticResource BorderBrush}"
+                  BorderThickness="1">
+                  <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+                    <!-- Entry Header -->
+                    <StackPanel Grid.Row="0" Grid.Column="0"
+                      Orientation="Horizontal" Spacing="8">
+                      <TextBlock
+                        Text="{Binding EntryNumber, StringFormat={}#{0}}"
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource PrimaryBrush}" />
+                      <TextBlock Text="{Binding StatusText}" Classes="Caption"
+                        IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    </StackPanel>
+                    <Button Grid.Row="0" Grid.Column="1"
+                      Classes="IconButton" Width="28" Height="28"
+                      Command="{Binding $parent[UserControl].DataContext.RemoveMigrationEntryCommand}"
+                      CommandParameter="{Binding}"
+                      ToolTip.Tip="Remove this entry">
+                      <mi:MaterialIcon Kind="Close" Width="16" Height="16" />
+                    </Button>
+
+                    <!-- Source Row -->
+                    <Grid Grid.Row="1" Grid.ColumnSpan="2"
+                      ColumnDefinitions="Auto,*,Auto" Margin="0,8,0,4">
+                      <TextBlock Grid.Column="0" Text="Source:"
+                        Classes="Caption" Width="80"
+                        VerticalAlignment="Center" />
+                      <ComboBox Grid.Column="1"
+                        ItemsSource="{Binding $parent[UserControl].DataContext.FetchedSourceRepos}"
+                        SelectedItem="{Binding SelectedSourceRepo}"
+                        IsVisible="{Binding $parent[UserControl].DataContext.HasFetchedSourceRepos}"
+                        HorizontalAlignment="Stretch"
+                        Margin="0,0,8,0">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="core:RepositoryInfo">
+                            <TextBlock Text="{Binding FullName}"
+                              TextTrimming="CharacterEllipsis" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <TextBox Grid.Column="1" Classes="Input"
+                        IsVisible="{Binding !$parent[UserControl].DataContext.HasFetchedSourceRepos}"
+                        Text="{Binding SourceUrl}"
+                        Watermark="https://github.com/user/repo.git"
+                        Margin="0,0,8,0" />
+                      <ComboBox Grid.Column="2" Width="110"
+                        ItemsSource="{Binding AvailableProviders}"
+                        SelectedItem="{Binding SourceProvider}" />
+                    </Grid>
+
+                    <!-- Destination Row -->
+                    <Grid Grid.Row="2" Grid.ColumnSpan="2"
+                      ColumnDefinitions="Auto,*,Auto" Margin="0,4,0,0">
+                      <TextBlock Grid.Column="0" Text="Destination:"
+                        Classes="Caption" Width="80"
+                        VerticalAlignment="Center" />
+                      <ComboBox Grid.Column="1"
+                        ItemsSource="{Binding $parent[UserControl].DataContext.FetchedDestinationRepos}"
+                        SelectedItem="{Binding SelectedDestinationRepo}"
+                        IsVisible="{Binding $parent[UserControl].DataContext.HasFetchedDestinationRepos}"
+                        HorizontalAlignment="Stretch"
+                        Margin="0,0,8,0">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="core:RepositoryInfo">
+                            <TextBlock Text="{Binding FullName}"
+                              TextTrimming="CharacterEllipsis" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <TextBox Grid.Column="1" Classes="Input"
+                        IsVisible="{Binding !$parent[UserControl].DataContext.HasFetchedDestinationRepos}"
+                        Text="{Binding DestinationUrl}"
+                        Watermark="https://gitlab.com/user/repo.git or owner"
+                        Margin="0,0,8,0" />
+                      <ComboBox Grid.Column="2" Width="110"
+                        ItemsSource="{Binding AvailableProviders}"
+                        SelectedItem="{Binding DestinationProvider}" />
+                    </Grid>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <!-- Empty State -->
+          <StackPanel HorizontalAlignment="Center" Spacing="8"
+            IsVisible="{Binding !MigrationEntries.Count}">
+            <mi:MaterialIcon Kind="FolderOpen" Width="48" Height="48" Opacity="0.3" />
+            <TextBlock Text="No migration entries" Classes="Caption" />
+            <Button Classes="Secondary" Command="{Binding AddMigrationEntryCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="Plus" Classes="Small" />
+                <TextBlock Text="Add Entry" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Options -->
+      <Border Classes="Card">
+        <StackPanel Spacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="Cog" Foreground="{StaticResource PrimaryBrush}" />
+            <TextBlock Classes="SubHeader" Text="Options" />
+          </StackPanel>
+          <CheckBox Content="Use mirror mode (includes all refs, tags, and branches)"
+            IsChecked="{Binding UseMirrorMode}"
+            IsEnabled="{Binding !IsMigrating}" />
+        </StackPanel>
+      </Border>
+
+      <!-- Progress Section -->
+      <Border Classes="Card" IsVisible="{Binding IsMigrating}">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+              <mi:MaterialIcon Kind="Sync" Classes="Small" />
+              <TextBlock Text="{Binding ProgressPhase}" FontWeight="SemiBold" />
+            </StackPanel>
+            <TextBlock Grid.Column="1"
+              Text="{Binding ProgressPercent, StringFormat={}{0}%}" />
+          </Grid>
+          <ProgressBar Classes="Migration"
+            Minimum="0" Maximum="100"
+            Value="{Binding ProgressPercent}"
+            IsIndeterminate="False" />
+          <TextBlock Text="{Binding ProgressMessage}"
+            Classes="Caption"
+            TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </Border>
+
+      <!-- Success Message -->
+      <Border Classes="StatusBadge Success" Padding="16"
+        IsVisible="{Binding SuccessMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <mi:MaterialIcon Kind="CheckCircle" Foreground="White" />
+          <TextBlock Text="{Binding SuccessMessage}" Foreground="White"
+            VerticalAlignment="Center" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <!-- Error Message -->
+      <Border Classes="StatusBadge Error" Padding="16"
+        IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <mi:MaterialIcon Kind="AlertCircle" Foreground="White" />
+          <TextBlock Text="{Binding ErrorMessage}" Foreground="White"
+            TextWrapping="Wrap" VerticalAlignment="Center" />
+        </StackPanel>
+      </Border>
+
+      <!-- Action Buttons -->
+      <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+        <Button Classes="Secondary"
+          Command="{Binding ClearFormCommand}"
+          IsVisible="{Binding !IsMigrating}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="Eraser" Classes="Small" />
+            <TextBlock Text="Clear All" />
+          </StackPanel>
+        </Button>
+        <Button Classes="Secondary"
+          Command="{Binding CancelMigrationCommand}"
+          IsVisible="{Binding IsMigrating}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="Cancel" Classes="Small" />
+            <TextBlock Text="Cancel" />
+          </StackPanel>
+        </Button>
+        <Button Classes="Primary"
+          Command="{Binding StartMigrationCommand}"
+          IsVisible="{Binding !IsMigrating}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="Play" Classes="Small" Foreground="White" />
+            <TextBlock Text="Start Migration" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,157 @@
+<Window xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:vm="using:GitBridge.Gui.ViewModels"
+  xmlns:views="using:GitBridge.Gui.Views"
+  xmlns:mi="using:Material.Icons.Avalonia"
+  mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+  x:Class="GitBridge.Gui.Views.MainWindow"
+  x:DataType="vm:MainWindowViewModel"
+  Title="GitBridge - Git Repository Migration Tool"
+  Icon="avares://GitBridge/Assets/app-icon.png"
+  Width="1200" Height="800"
+  MinWidth="900" MinHeight="600"
+  WindowStartupLocation="CenterScreen"
+  Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
+
+  <Design.DataContext>
+    <vm:MainWindowViewModel />
+  </Design.DataContext>
+
+  <Grid ColumnDefinitions="240,*">
+    <!-- Navigation Sidebar -->
+    <Border Grid.Column="0" Classes="Sidebar">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Logo/Title -->
+        <StackPanel Grid.Row="0" Margin="16,20,16,24" Orientation="Horizontal" Spacing="12">
+          <Image Source="avares://GitBridge/Assets/app-icon.png"
+            Width="36" Height="36" />
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="GitBridge"
+              FontSize="18"
+              FontWeight="Bold"
+              Foreground="{StaticResource PrimaryBrush}" />
+            <TextBlock Text="Repository Migration"
+              FontSize="11"
+              Classes="Caption" />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- Navigation Items -->
+        <ListBox Grid.Row="1"
+          SelectedIndex="{Binding SelectedNavigationIndex}"
+          Background="Transparent"
+          Margin="8,0">
+          <ListBoxItem Classes="NavItem">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <mi:MaterialIcon Kind="SwapHorizontal" />
+              <TextBlock Text="Migration" VerticalAlignment="Center" />
+            </StackPanel>
+          </ListBoxItem>
+          <ListBoxItem Classes="NavItem">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <mi:MaterialIcon Kind="Cog" />
+              <TextBlock Text="Configuration" VerticalAlignment="Center" />
+            </StackPanel>
+          </ListBoxItem>
+          <ListBoxItem Classes="NavItem">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <mi:MaterialIcon Kind="History" />
+              <TextBlock Text="History" VerticalAlignment="Center" />
+            </StackPanel>
+          </ListBoxItem>
+          <ListBoxItem Classes="NavItem">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <mi:MaterialIcon Kind="TuneVariant" />
+              <TextBlock Text="Settings" VerticalAlignment="Center" />
+            </StackPanel>
+          </ListBoxItem>
+          <ListBoxItem Classes="NavItem">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <mi:MaterialIcon Kind="InformationOutline" />
+              <TextBlock Text="About" VerticalAlignment="Center" />
+            </StackPanel>
+          </ListBoxItem>
+        </ListBox>
+
+        <!-- Update Notification -->
+        <Button Grid.Row="2"
+          IsVisible="{Binding IsUpdateAvailable}"
+          Command="{Binding OpenUpdatePageCommand}"
+          Background="{StaticResource AccentBrush}"
+          CornerRadius="4"
+          Padding="12,8"
+          Margin="12,8"
+          Cursor="Hand"
+          HorizontalAlignment="Stretch"
+          HorizontalContentAlignment="Left">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="Download" Foreground="White" />
+            <StackPanel>
+              <TextBlock Text="Update Available"
+                FontWeight="SemiBold"
+                Foreground="White"
+                FontSize="12" />
+              <TextBlock Text="{Binding UpdateVersion, StringFormat='v{0}'}"
+                Foreground="White"
+                FontSize="10"
+                Opacity="0.8" />
+            </StackPanel>
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+
+    <!-- Main Content Area -->
+    <Grid Grid.Column="1" RowDefinitions="*,Auto">
+      <!-- Content -->
+      <Border Grid.Row="0" Padding="24">
+        <ContentControl Content="{Binding CurrentView}">
+          <ContentControl.DataTemplates>
+            <DataTemplate DataType="vm:MigrationViewModel">
+              <views:MigrationView />
+            </DataTemplate>
+            <DataTemplate DataType="vm:ConfigurationViewModel">
+              <views:ConfigurationView />
+            </DataTemplate>
+            <DataTemplate DataType="vm:HistoryViewModel">
+              <views:HistoryView />
+            </DataTemplate>
+            <DataTemplate DataType="vm:SettingsViewModel">
+              <views:SettingsView />
+            </DataTemplate>
+            <DataTemplate DataType="vm:AboutViewModel">
+              <views:AboutView />
+            </DataTemplate>
+          </ContentControl.DataTemplates>
+        </ContentControl>
+      </Border>
+
+      <!-- Status Bar -->
+      <Border Grid.Row="1"
+        Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+        BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+        BorderThickness="0,1,0,0"
+        Padding="16,8">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8"
+            VerticalAlignment="Center">
+            <mi:MaterialIcon Kind="Information" Classes="Small" Opacity="0.6" />
+            <TextBlock Text="{Binding StatusMessage}"
+              FontSize="12"
+              Classes="Caption"
+              VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+            VerticalAlignment="Center">
+            <ProgressBar IsIndeterminate="True"
+              IsVisible="{Binding IsBusy}"
+              Width="80"
+              Height="4" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

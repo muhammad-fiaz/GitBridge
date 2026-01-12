@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <LangVersion>latest</LangVersion>
+        <RootNamespace>GitBridge.Core</RootNamespace>
+        <AssemblyName>GitBridge.Core</AssemblyName>
+        <Version>0.0.1</Version>
+        <Authors>Muhammad Fiaz</Authors>
+        <Company>Muhammad Fiaz</Company>
+        <Copyright>Copyright (c) Muhammad Fiaz 2026</Copyright>
+        <Product>GitBridge</Product>
+        <Description>A cross-platform Git repository migration tool</Description>
+        <PackageProjectUrl>https://muhammad-fiaz.github.io</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/muhammad-fiaz/gitbridge</RepositoryUrl>
+        <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0-*" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0-*">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0-*" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions"
+            Version="10.0.0-*" />
+        <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.0-*" />
+        <PackageReference Include="Microsoft.AspNetCore.DataProtection" Version="10.0.0-*" />
+    </ItemGroup>
+
+</Project>

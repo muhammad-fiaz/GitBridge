@@ -1,0 +1,406 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:vm="using:GitBridge.Gui.ViewModels"
+  xmlns:mi="using:Material.Icons.Avalonia"
+  xmlns:abs="using:GitBridge.Core.Abstractions"
+  mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="2200"
+  x:Class="GitBridge.Gui.Views.SettingsView"
+  x:DataType="vm:SettingsViewModel">
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="24" Margin="32,24,32,32">
+      <!-- Header -->
+      <StackPanel>
+        <TextBlock Classes="Header" Text="Settings" />
+        <TextBlock Classes="Caption" Text="Customize GitBridge behavior and preferences" />
+      </StackPanel>
+
+      <!-- Appearance / Theme -->
+      <Border Classes="Card">
+        <StackPanel Spacing="16">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="Palette"
+              Foreground="{StaticResource PrimaryBrush}" />
+            <TextBlock Classes="SubHeader" Text="Appearance" />
+          </StackPanel>
+
+          <TextBlock Text="Theme" Classes="Caption" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <RadioButton GroupName="Theme"
+              IsChecked="{Binding IsSystemTheme}"
+              Padding="12,8">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="Laptop" Classes="Small" />
+                <TextBlock Text="System" VerticalAlignment="Center" />
+              </StackPanel>
+            </RadioButton>
+            <RadioButton GroupName="Theme"
+              IsChecked="{Binding IsLightTheme}"
+              Padding="12,8">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="WeatherSunny" Classes="Small" />
+                <TextBlock Text="Light" VerticalAlignment="Center" />
+              </StackPanel>
+            </RadioButton>
+            <RadioButton GroupName="Theme"
+              IsChecked="{Binding IsDarkTheme}"
+              Padding="12,8">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <mi:MaterialIcon Kind="WeatherNight" Classes="Small" />
+                <TextBlock Text="Dark" VerticalAlignment="Center" />
+              </StackPanel>
+            </RadioButton>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Migration Options -->
+      <Border Classes="Card">
+        <StackPanel Spacing="16">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="SwapHorizontal"
+              Foreground="{StaticResource PrimaryBrush}" />
+            <TextBlock Classes="SubHeader" Text="Migration Options" />
+          </StackPanel>
+
+          <CheckBox IsChecked="{Binding ConfirmBeforeMigration}">
+            <TextBlock Text="Confirm before starting migration" VerticalAlignment="Center" />
+          </CheckBox>
+
+          <CheckBox IsChecked="{Binding ShowDetailedGitOutput}">
+            <TextBlock Text="Show detailed Git output" VerticalAlignment="Center" />
+          </CheckBox>
+
+          <CheckBox IsChecked="{Binding AutoCleanupTempDirectories}">
+            <TextBlock Text="Auto-cleanup temporary directories" VerticalAlignment="Center" />
+          </CheckBox>
+
+          <Separator />
+
+          <TextBlock Text="Multi-Project Selection" Classes="Caption" FontWeight="SemiBold" />
+
+          <CheckBox IsChecked="{Binding ShowNonGitProjectWarnings}">
+            <TextBlock Text="Show warnings for projects without Git initialized"
+              VerticalAlignment="Center" />
+          </CheckBox>
+
+          <CheckBox IsChecked="{Binding AutoSkipNonGitProjects}">
+            <TextBlock Text="Automatically skip non-Git projects" VerticalAlignment="Center" />
+          </CheckBox>
+
+          <Separator />
+
+          <TextBlock Text="Default Migration Settings" Classes="Caption" FontWeight="SemiBold" />
+
+          <CheckBox IsChecked="{Binding DefaultUseMirrorMode}">
+            <TextBlock Text="Use mirror mode by default (includes all refs, tags, branches)"
+              VerticalAlignment="Center" />
+          </CheckBox>
+
+          <CheckBox IsChecked="{Binding DefaultCreateIfNotExists}">
+            <TextBlock Text="Create destination repository if it doesn't exist"
+              VerticalAlignment="Center" />
+          </CheckBox>
+
+          <CheckBox IsChecked="{Binding DefaultCreateAsPrivate}">
+            <TextBlock Text="Create new repositories as private by default"
+              VerticalAlignment="Center" />
+          </CheckBox>
+        </StackPanel>
+      </Border>
+
+      <!-- Logging -->
+      <Border Classes="Card">
+        <StackPanel Spacing="16">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="FileDocument"
+              Foreground="{StaticResource PrimaryBrush}" />
+            <TextBlock Classes="SubHeader" Text="Logging" />
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" VerticalAlignment="Top">
+            <StackPanel Grid.Column="0" Grid.Row="0" Spacing="4" Margin="0,0,16,16">
+              <TextBlock Text="Log Level" Classes="Caption" />
+              <ComboBox ItemsSource="{Binding LogLevelOptions}"
+                SelectedItem="{Binding LogLevel}"
+                Width="160" HorizontalAlignment="Left" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Grid.Row="0" Spacing="4" Margin="0,0,0,16">
+              <TextBlock Text="Log Retention (days)" Classes="Caption" />
+              <ComboBox ItemsSource="{Binding LogRetentionOptions}"
+                SelectedItem="{Binding LogRetentionDays}"
+                Width="120" HorizontalAlignment="Left" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="0" Grid.Row="1" Spacing="4">
+              <TextBlock Text="Max Log File Size (MB)" Classes="Caption" />
+              <ComboBox ItemsSource="{Binding LogFileSizeOptions}"
+                SelectedItem="{Binding MaxLogFileSizeMb}"
+                Width="120" HorizontalAlignment="Left" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Grid.Row="1" Spacing="4">
+              <TextBlock Text="Current Log Size" Classes="Caption" />
+              <TextBlock Text="{Binding LogFilesSize}" Opacity="0.7" />
+            </StackPanel>
+          </Grid>
+
+          <CheckBox IsChecked="{Binding EnableFileLogging}">
+            <TextBlock Text="Enable file logging" VerticalAlignment="Center" />
+          </CheckBox>
+
+          <CheckBox IsChecked="{Binding EnableConsoleLogging}">
+            <TextBlock Text="Enable console logging" VerticalAlignment="Center" />
+          </CheckBox>
+
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="Secondary" Command="{Binding OpenLogDirectoryCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <mi:MaterialIcon Kind="FolderOpen" Classes="Small" />
+                <TextBlock Text="Open Logs Folder" />
+              </StackPanel>
+            </Button>
+            <Button Classes="Secondary" Command="{Binding ClearOldLogsCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <mi:MaterialIcon Kind="Delete" Classes="Small" />
+                <TextBlock Text="Clear Old Logs" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Storage -->
+      <Border Classes="Card">
+        <StackPanel Spacing="16">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="FolderCog"
+              Foreground="{StaticResource PrimaryBrush}" />
+            <TextBlock Classes="SubHeader" Text="Storage" />
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto"
+            VerticalAlignment="Top">
+            <!-- Cache Directory -->
+            <StackPanel Grid.Column="0" Grid.Row="0" Spacing="4" Margin="0,0,16,16">
+              <TextBlock Text="Cache Directory" Classes="Caption" />
+              <TextBlock Text="{Binding CacheDirectory}" TextTrimming="CharacterEllipsis"
+                ToolTip.Tip="{Binding CacheDirectory}" Opacity="0.7" />
+            </StackPanel>
+            <TextBlock Grid.Column="1" Grid.Row="0" Text="{Binding CacheSize}"
+              Opacity="0.6" VerticalAlignment="Center" Margin="0,0,12,16" />
+            <Button Grid.Column="2" Grid.Row="0" Classes="Secondary" Padding="8,4"
+              Command="{Binding ClearCacheCommand}" Margin="0,0,0,16">
+              <mi:MaterialIcon Kind="Delete" Classes="Small" />
+            </Button>
+
+            <!-- Temp Directory -->
+            <StackPanel Grid.Column="0" Grid.Row="1" Spacing="4" Margin="0,0,16,16">
+              <TextBlock Text="Temporary Directory" Classes="Caption" />
+              <TextBlock Text="{Binding TempDirectory}" TextTrimming="CharacterEllipsis"
+                ToolTip.Tip="{Binding TempDirectory}" Opacity="0.7" />
+            </StackPanel>
+            <TextBlock Grid.Column="1" Grid.Row="1" Text="{Binding TempSize}"
+              Opacity="0.6" VerticalAlignment="Center" Margin="0,0,12,16" />
+            <Button Grid.Column="2" Grid.Row="1" Classes="Secondary" Padding="8,4"
+              Command="{Binding ClearTempCommand}" Margin="0,0,0,16">
+              <mi:MaterialIcon Kind="Delete" Classes="Small" />
+            </Button>
+
+            <!-- Data Directory -->
+            <StackPanel Grid.Column="0" Grid.Row="2" Grid.ColumnSpan="3" Spacing="4">
+              <TextBlock Text="Data Directory" Classes="Caption" />
+              <TextBlock Text="{Binding DataDirectory}" TextTrimming="CharacterEllipsis"
+                ToolTip.Tip="{Binding DataDirectory}" Opacity="0.7" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- System Tray -->
+      <Border Classes="Card">
+        <StackPanel Spacing="16">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="DockBottom"
+              Foreground="{StaticResource PrimaryBrush}" />
+            <TextBlock Classes="SubHeader" Text="System Tray" />
+          </StackPanel>
+
+          <CheckBox IsChecked="{Binding EnableTrayIcon}">
+            <TextBlock Text="Enable system tray icon" VerticalAlignment="Center" />
+          </CheckBox>
+
+          <CheckBox IsChecked="{Binding MinimizeToTray}" IsEnabled="{Binding EnableTrayIcon}">
+            <TextBlock Text="Minimize to system tray" VerticalAlignment="Center" />
+          </CheckBox>
+
+          <CheckBox IsChecked="{Binding CloseToTray}" IsEnabled="{Binding EnableTrayIcon}">
+            <TextBlock Text="Close to system tray" VerticalAlignment="Center" />
+          </CheckBox>
+
+          <CheckBox IsChecked="{Binding ShowTrayNotifications}"
+            IsEnabled="{Binding EnableTrayIcon}">
+            <TextBlock Text="Show tray notifications" VerticalAlignment="Center" />
+          </CheckBox>
+        </StackPanel>
+      </Border>
+
+      <!-- Auto-Start -->
+      <Border Classes="Card">
+        <StackPanel Spacing="16">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="Power"
+              Foreground="{StaticResource PrimaryBrush}" />
+            <TextBlock Classes="SubHeader" Text="Startup" />
+          </StackPanel>
+
+          <StackPanel IsVisible="{Binding !IsAutoStartSupported}">
+            <TextBlock Text="Auto-start is not supported on this platform" Opacity="0.6"
+              FontStyle="Italic" />
+          </StackPanel>
+
+          <StackPanel IsVisible="{Binding IsAutoStartSupported}" Spacing="12">
+            <CheckBox IsChecked="{Binding EnableAutoStart}">
+              <TextBlock Text="Start GitBridge when system starts" VerticalAlignment="Center" />
+            </CheckBox>
+
+            <CheckBox IsChecked="{Binding StartMinimized}" IsEnabled="{Binding EnableAutoStart}">
+              <TextBlock Text="Start minimized" VerticalAlignment="Center" />
+            </CheckBox>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Performance -->
+      <Border Classes="Card">
+        <StackPanel Spacing="16">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="SpeedometerMedium"
+              Foreground="{StaticResource PrimaryBrush}" />
+            <TextBlock Classes="SubHeader" Text="Performance" />
+          </StackPanel>
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="Max concurrent migrations" Classes="Caption" />
+            <ComboBox ItemsSource="{Binding ConcurrencyOptions}"
+              SelectedItem="{Binding MaxConcurrentMigrations}"
+              Width="120" HorizontalAlignment="Left" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- History -->
+      <Border Classes="Card">
+        <StackPanel Spacing="16">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="History"
+              Foreground="{StaticResource PrimaryBrush}" />
+            <TextBlock Classes="SubHeader" Text="History" />
+          </StackPanel>
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="Max history entries" Classes="Caption" />
+            <ComboBox ItemsSource="{Binding HistoryLimitOptions}"
+              SelectedItem="{Binding MaxHistoryEntries}"
+              Width="120" HorizontalAlignment="Left" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Updates -->
+      <Border Classes="Card">
+        <StackPanel Spacing="16">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="Update"
+              Foreground="{StaticResource PrimaryBrush}" />
+            <TextBlock Classes="SubHeader" Text="Updates" />
+          </StackPanel>
+
+          <CheckBox IsChecked="{Binding CheckForUpdatesAutomatically}">
+            <TextBlock Text="Check for updates automatically" VerticalAlignment="Center" />
+          </CheckBox>
+
+          <CheckBox IsChecked="{Binding CheckForPreReleaseUpdates}">
+            <TextBlock Text="Include pre-release updates" VerticalAlignment="Center" />
+          </CheckBox>
+        </StackPanel>
+      </Border>
+
+      <!-- About -->
+      <Border Classes="Card">
+        <StackPanel Spacing="16">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="InformationOutline"
+              Foreground="{StaticResource PrimaryBrush}" />
+            <TextBlock Classes="SubHeader" Text="About" />
+          </StackPanel>
+
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto"
+            VerticalAlignment="Top">
+            <TextBlock Grid.Column="0" Grid.Row="0" Text="App ID:" Classes="Caption"
+              Margin="0,0,16,8" />
+            <TextBlock Grid.Column="1" Grid.Row="0" Text="dev.fiaz.gitbridge" Opacity="0.7"
+              Margin="0,0,0,8" />
+
+            <TextBlock Grid.Column="0" Grid.Row="1" Text="Version:" Classes="Caption"
+              Margin="0,0,16,8" />
+            <TextBlock Grid.Column="1" Grid.Row="1" Text="{Binding AppVersion}" Opacity="0.7"
+              Margin="0,0,0,8" />
+
+            <TextBlock Grid.Column="0" Grid.Row="2" Text="OS:" Classes="Caption" Margin="0,0,16,8" />
+            <TextBlock Grid.Column="1" Grid.Row="2" Text="{Binding OsInfo}" Opacity="0.7"
+              Margin="0,0,0,8" />
+
+            <TextBlock Grid.Column="0" Grid.Row="3" Text="Git:" Classes="Caption"
+              Margin="0,0,16,0" />
+            <TextBlock Grid.Column="1" Grid.Row="3" Text="{Binding GitVersion}" Opacity="0.7" />
+          </Grid>
+
+          <Button Classes="Secondary" Command="{Binding GenerateConfigFileCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <mi:MaterialIcon Kind="FileExport" Classes="Small" />
+              <TextBlock Text="Generate Config File" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Border>
+
+      <!-- Success Message -->
+      <Border Classes="StatusBadge Success" Padding="12"
+        IsVisible="{Binding SuccessMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <mi:MaterialIcon Kind="CheckCircle" Classes="Small" Foreground="White" />
+          <TextBlock Text="{Binding SuccessMessage}" Foreground="White" />
+        </StackPanel>
+      </Border>
+
+      <!-- Error Message -->
+      <Border Classes="StatusBadge Error" Padding="12"
+        IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <mi:MaterialIcon Kind="AlertCircle" Classes="Small" Foreground="White" />
+          <TextBlock Text="{Binding ErrorMessage}" Foreground="White" />
+        </StackPanel>
+      </Border>
+
+      <!-- Action Buttons -->
+      <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+        <Button Classes="Secondary" Command="{Binding ResetToDefaultsCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="Restore" Classes="Small" />
+            <TextBlock Text="Reset to Defaults" />
+          </StackPanel>
+        </Button>
+        <Button Classes="Primary" Command="{Binding SaveSettingsCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <mi:MaterialIcon Kind="ContentSave" Classes="Small" Foreground="White" />
+            <TextBlock Text="Save Settings" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
