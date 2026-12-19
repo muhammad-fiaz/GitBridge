@@ -241,22 +241,6 @@
                 <TextBlock Text="GitHub Sponsors" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
-            <Button Classes="Secondary"
-              Command="{Binding OpenKoFiCommand}"
-              Margin="0,0,12,8">
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <mi:MaterialIcon Kind="Coffee" Classes="IconSmall" />
-                <TextBlock Text="Ko-fi" VerticalAlignment="Center" />
-              </StackPanel>
-            </Button>
-            <Button Classes="Secondary"
-              Command="{Binding OpenCustomDonationCommand}"
-              Margin="0,0,12,8">
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <mi:MaterialIcon Kind="Gift" Classes="IconSmall" />
-                <TextBlock Text="Donate" VerticalAlignment="Center" />
-              </StackPanel>
-            </Button>
           </WrapPanel>
         </StackPanel>
       </Border>

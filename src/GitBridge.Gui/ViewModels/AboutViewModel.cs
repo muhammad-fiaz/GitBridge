@@ -256,18 +256,6 @@ public partial class AboutViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void OpenKoFi()
-    {
-        OpenUrl("https://ko-fi.com/muhammadfiaz");
-    }
-
-    [RelayCommand]
-    private void OpenCustomDonation()
-    {
-        OpenUrl("https://pay.muhammadfiaz.com");
-    }
-
-    [RelayCommand]
     private void OpenLatestRelease()
     {
         if (!string.IsNullOrEmpty(ReleaseUrl))
